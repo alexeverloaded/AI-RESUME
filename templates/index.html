@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Resume Analyzer</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 950px; margin: 2rem auto; padding: 0 1rem; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+    .score { font-size: 2rem; color: #0b7; font-weight: 700; }
+    .error { color: #c00; font-weight: 700; }
+    ul { margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>AI-Powered Resume Analyzer & Job Recommender</h1>
+  <p>Upload your resume to extract skills, score profile strength, and get job + learning suggestions.</p>
+
+  <form method="post" enctype="multipart/form-data" class="card">
+    <input type="file" name="resume" accept=".txt,.pdf" required />
+    <button type="submit">Analyze Resume</button>
+  </form>
+
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+
+  {% if result %}
+    <div class="card">
+      <h2>Resume Strength Score</h2>
+      <div class="score">{{ result.score }}/100</div>
+    </div>
+
+    <div class="card">
+      <h2>Extracted Skills</h2>
+      <p>{{ result.extracted_skills | join(', ') if result.extracted_skills else 'No core skills detected.' }}</p>
+    </div>
+
+    <div class="card">
+      <h2>Strengths</h2>
+      <ul>
+        {% for item in result.strengths %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2>Improvements</h2>
+      <ul>
+        {% for item in result.improvements %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Top Job Recommendations</h2>
+      <ul>
+        {% for job in result.job_recommendations %}
+          <li>
+            <strong>{{ job.title }}</strong> at {{ job.company }} ({{ job.location }})
+            — Match: {{ job.match_score }}%<br />
+            <small>Skills: {{ job.skills }}</small><br />
+            <small>{{ job.description }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Learning Path Suggestions</h2>
+      <ul>
+        {% for item in result.learning_paths %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</body>
+</html>
